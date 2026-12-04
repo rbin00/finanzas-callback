@@ -12,11 +12,18 @@
 <body>
 <div>
   <p>Autorización recibida. Volviendo a la app…</p>
+  <p style="font-size:14px;color:#66716f">Si no se abre sola, pulsa el botón.</p>
   <a id="go" href="#">Abrir Finanzas</a>
 </div>
 <script>
   // El banco redirige aquí (https). Pasamos los parámetros a la app con su esquema propio.
-  var target = 'finanzas://callback' + location.search;
+  // En Android se usa una URL «intent://», que Chrome abre de forma más fiable (también cuando se llega
+  // aquí de vuelta desde la app del banco), indicando el paquete de Finanzas.
+  var qs = location.search;
+  var android = /Android/i.test(navigator.userAgent);
+  var target = android
+    ? 'intent://callback' + qs + '#Intent;scheme=finanzas;package=com.rbin00.finanzas;end'
+    : 'finanzas://callback' + qs;
   document.getElementById('go').href = target;
   location.replace(target);
 </script>
